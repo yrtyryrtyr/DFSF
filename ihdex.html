@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>just have fun — demo</title>
+<style>
+  :root{--neon:#00ff66;--muted:#9fb1d9}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:"Courier New",monospace;direction:rtl;background:#000;color:var(--neon)}
+  .splash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(0,0,0,0.92),rgba(0,0,0,0.86));z-index:1000}
+  .splash-box{padding:28px;border-radius:12px;border:2px solid rgba(0,255,102,0.12);text-align:center;max-width:920px;width:92%}
+  .splash h2{margin:0;font-size:clamp(18px,4vw,36px);color:var(--neon);letter-spacing:6px;text-transform:uppercase;text-shadow:0 0 12px rgba(0,255,102,0.18)}
+  .splash p{color:var(--muted);margin-top:12px}
+
+  .stage{height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+  .panel{width:100%;height:100%;max-width:1200px;border-radius:12px;padding:16px;position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:center}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:12px;flex-wrap:wrap}
+  header h1{margin:0;color:var(--neon);letter-spacing:6px;font-size:20px}
+  header .sub{color:var(--muted);font-size:13px}
+
+  .images-row{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    flex:1 1 auto;
+  }
+  .col{
+    flex:1 1 50%;
+    min-width:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(0,0,0,0.45);
+    border-radius:10px;
+    padding:12px;
+    overflow:hidden;
+  }
+  .col img{
+    max-width:100%;
+    max-height: calc(100vh - 260px);
+    width:auto;
+    height:auto;
+    object-fit:contain;   /* important: show entire image without cropping */
+    display:block;
+    border-radius:6px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+  }
+  .caption{margin-top:8px;font-size:13px;color:var(--muted);text-align:center}
+
+  .scan-line{position:fixed;left:0;right:0;height:2px;top:0;background:linear-gradient(to bottom, rgba(0,255,102,0.45), transparent);animation:scan 6s linear infinite;pointer-events:none;z-index:50}
+  @keyframes scan{0%{top:0%}100%{top:100%}}
+  .watermark{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-25deg);font-size:8vw;color:rgba(0,255,102,0.06);pointer-events:none;z-index:10;white-space:nowrap}
+  footer{margin-top:12px;color:var(--muted);text-align:center;font-size:13px}
+
+  @media (max-width:900px){
+    .images-row{flex-direction:column}
+    .col img{max-height: calc(40vh)}
+    .watermark{font-size:16vw}
+  }
+</style>
+</head>
+<body>
+  <div class="scan-line" aria-hidden="true"></div>
+
+  <div id="splash" class="splash" role="dialog" aria-modal="true">
+    <div class="splash-box">
+      <!-- ملاحظة: محتوى هذه الشاشه يمكن تغييره محليًا لاحقًا -->
+      <h2 id="splashTitle">تم نيك سيرفر بنجاح</h2>
+      <p id="splashNote">تم فتح owner بنجاح</p>
+    </div>
+  </div>
+
+  <main id="main" class="stage" style="display:none">
+    <div class="panel">
+      <header>
+        <div>
+          <h1>Heyy!</h1>
+          <div class="sub">130 AddOns</div>
+        </div>
+        <div class="sub">https://discord.gg/2kBnuRrh9r !</div>
+      </header>
+
+      <div class="images-row" aria-live="polite">
+        <!--
+           استبدل LEFT_IMAGE_URL و RIGHT_IMAGE_URL بروابط الصور المباشرة لديك.
+           مثال: https://example.com/myphoto.jpg
+        -->
+        <div class="col">
+          <div style="width:100%;text-align:center">
+            <img id="leftImage"
+                 src="LEFT_IMAGE_URL"
+                 alt="left image">
+            <div class="caption">Left image</div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div style="width:100%;text-align:center">
+            <img id="rightImage"
+                 src="RIGHT_IMAGE_URL"
+                 alt="                        س ">
+            <div class="caption">                               </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>130 AddOns Is The Best.</footer>
+    </div>
+  </main>
+
+<script>
+  // helper: clean up some obviously-broken query params (اختياري)
+  function cleanDiscordUrl(u){
+    // إذا كان رابط Discord مؤقت جداً فقد يفشل — حاول إزالة بعض المعاملات الثقيلة
+    try {
+      const url = new URL(u);
+      // نحافظ على pathname و host و البروتوكول؛ نترك باقي المعاملات إن كانت ضرورية
+      // لكن إذا لاحظنا معاملات مكررة أو فاسدة نزيلها — هنا خطوة بسيطة فقط
+      url.searchParams.delete('='); // يزيل أي مفتاح '=' غير شرعي إن وجد
+      return url.toString();
+    } catch(e){
+      return u;
+    }
+  }
+
+  window.addEventListener('load', function(){
+    setTimeout(function(){
+      document.getElementById('splash').style.display = 'none';
+      document.getElementById('main').style.display = 'block';
+
+      const left = "https://media.discordapp.net/attachments/1110114523215568907/1265586691666874368/50c93ab7f787341e.png?ex=6922c5f4&is=69217474&hm=06ee56daad09bf056a3d6f8ec8653ec055dfccec18d4c3c9655ef01e78e06562&=&format=webp&quality=lossless&width=1536&height=864";
+      const right = "https://cdn.discordapp.com/attachments/1110114523215568907/1265586692400877582/a220401a7ed9f7f1.png?ex=6922c5f4&is=69217474&hm=a3280839e176ce72ed9e353e3054785a3f7a49466457f643aa9154b563c94705&";
+
+      const leftImg = document.getElementById('leftImage');
+      const rightImg = document.getElementById('rightImage'); // xss by 60vk Soon
+
+      leftImg.src = cleanDiscordUrl(left);
+      rightImg.src = cleanDiscordUrl(right);
+
+      [leftImg, rightImg].forEach(img => {
+        img.style.opacity = '0';
+        img.style.transition = 'opacity 400ms ease';
+        img.addEventListener('load', function(){ requestAnimationFrame(()=> img.style.opacity = '1'); });
+        img.addEventListener('error', function(){
+          this.closest('.col').innerHTML = '<div style="color:#f66;padding:12px;text-align:center">فشل تحميل الصورة. تحقق من الرابط واستبدله.</div>';
+          console.warn('Image failed to load:', this.src);
+        });
+      });
+
+    }, 2100); // xss by 60vk
+  });
+</script>
+</body>
+</html>
